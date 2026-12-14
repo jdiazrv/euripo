@@ -427,18 +427,154 @@
         max-height: 200px;
       }
     }
+
+    .date-field input[type="date"] {
+      min-width: 16ch;
+      text-align: left;
+    }
+
+    .quick-dates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .chip:focus-visible,
+    .day-link:focus-visible {
+      outline: 3px solid rgba(15, 118, 110, 0.35);
+      outline-offset: 2px;
+    }
+
+    .result-day {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 0 0 6px;
+    }
+
+    .result-label {
+      margin: 14px 0 0;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .result-main-time {
+      margin: 2px 0 4px;
+      font-size: clamp(2.4rem, 9vw, 3.2rem);
+      line-height: 1.1;
+    }
+
+    .result-main-time .tz {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      margin: 4px 0 0;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .badge.open {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge.closed {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .calc-details {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .calc-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .week-title {
+      margin: 24px 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .week-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .week-table th,
+    .week-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .week-table thead th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    .week-table tr.is-closed td,
+    .week-table tr.is-closed .day-link {
+      color: var(--muted);
+    }
+
+    .week-table tr.is-selected {
+      background: var(--primary-soft);
+    }
+
+    .week-table .yes {
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .day-link {
+      border: 0;
+      background: none;
+      padding: 0;
+      font: inherit;
+      font-weight: 600;
+      color: var(--link);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
   </style>
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y9ZG4T9XEX"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-    gtag("js", new Date());
-    gtag("config", "G-Y9ZG4T9XEX");
-  </script>
 </head>
 <body>
   <script type="application/ld+json" id="structuredData"></script>
@@ -480,25 +616,20 @@
           <form id="bridgeForm" aria-describedby="note">
             <div class="form-grid">
               <div class="field date-field">
-                <label for="dateInput" id="dateLabel">Introduce la fecha (d/m/yyyy):</label>
-                <input
-                  type="text"
-                  id="dateInput"
-                  placeholder="dd/mm/yyyy"
-                  inputmode="numeric"
-                  autocomplete="off"
-                  aria-required="true"
-                  required
-                />
+                <label for="dateInput" id="dateLabel">Fecha</label>
+                <input type="date" id="dateInput" required />
               </div>
 
-              <div class="field button-field">
-                <button id="calculateBtn" class="btn" type="submit">Calcular</button>
+              <div class="quick-dates" role="group" aria-labelledby="dateLabel">
+                <button type="button" class="chip" data-offset="0" id="quickToday">Hoy</button>
+                <button type="button" class="chip" data-offset="1" id="quickTomorrow">Mañana</button>
+                <button type="button" class="chip" data-offset="2" id="quickDayAfter">Pasado mañana</button>
               </div>
             </div>
 
-            <p id="note" class="note"></p>
             <div id="result" role="status" aria-live="polite" aria-atomic="true"></div>
+            <div id="week"></div>
+            <p id="note" class="note"></p>
           </form>
         </div>
 
@@ -518,7 +649,7 @@
     <footer>
       <div class="footer-card">
         <p id="footerText" style="margin: 0; text-align: center;"></p>
-        <p style="margin: 8px 0 0; text-align: center; font-size: 0.72rem; color: var(--muted); opacity: 0.6;">v1.2.0</p>
+        <p style="margin: 8px 0 0; text-align: center; font-size: 0.72rem; color: var(--muted); opacity: 0.6;">v1.3.0</p>
       </div>
     </footer>
   </div>
@@ -534,7 +665,7 @@
         lede:
           "Consulta el momento de calma de corriente para planificar el cruce del Puente Viejo de Euripo.",
         languageLabel: "Idioma",
-        dateLabel: "Introduce la fecha:",
+        dateLabel: "Fecha",
         calculate: "Calcular",
         note:
           "Nota: Lo que se calcula es el momento en que no hay corriente a partir de las 21:30. Los datos provienen de la Port Authority de Chalkida. El cálculo no es una ciencia exacta y no garantiza que el Puente Viejo de Euripo abra a la hora indicada.",
@@ -568,7 +699,7 @@
         nextFullMoon: "Próxima luna llena",
         daysSinceNewMoon: "Días desde la última luna nueva",
         bridgeOpeningTime: "Hora calculada",
-        invalidDateFormat: "Formato de fecha inválido. Usa d/m/yyyy (ejemplo: 12/6/2025).",
+        invalidDateFormat: "Elige una fecha entre el 13 de febrero de 2025 y el 9 de diciembre de 2030.",
         noLunarData: "No hay datos de fases lunares para esta fecha.",
         irregularStream: "Corriente irregular o sin datos para este día en el ciclo lunar.",
         refTimeNotFound: "Hora de referencia no encontrada en ningún intervalo.",
@@ -578,6 +709,26 @@
           "Nota: El Puente Viejo de Euripo no abre en la fecha seleccionada.",
         resultTitleSuccess: "Resultado",
         resultTitleWarning: "Aviso",
+        quickToday: "Hoy",
+        quickTomorrow: "Mañana",
+        quickDayAfter: "Pasado mañana",
+        resultLabel: "Hora estimada sin corriente",
+        greeceTime: "hora de Grecia",
+        earlyHoursOf: "En la madrugada del",
+        opensBadge: "El puente suele abrir este día",
+        closedBadge: "Este día el puente no abre",
+        detailsSummary: "Detalle del cálculo",
+        irregularTitle: "Corriente irregular: la tabla no da hora",
+        irregularExplain: "En estos días del ciclo lunar (cerca del cuarto creciente o del cuarto menguante) la corriente del Euripo es irregular y la tabla de la autoridad portuaria no da una hora sin corriente. La apertura se decide en el momento.",
+        confirmNote: "Antes de cruzar, confirma la hora en la <a href='https://olne.gr/en/evripos-bridge/transit-information' target='_blank' rel='noopener noreferrer'>información de tránsito de OLNE</a> y por radio VHF con el puente.",
+        weekTitle: "Próximos 7 días",
+        colDay: "Día",
+        colOpens: "¿Abre?",
+        colTime: "Hora estimada",
+        yes: "Abre",
+        no: "No abre",
+        irregularShort: "Irregular",
+        weekFootnote: "Hora de Grecia. * Madrugada del día siguiente. Pulsa un día para ver el detalle.",
         resultTitleError: "Error",
         footerText:
           "Consulta las <a href='https://olne.gr/en/news' target='_blank' rel='noopener noreferrer'>noticias oficiales de OLNE</a> y la <a href='https://olne.gr/en/evripos-bridge/transit-information' target='_blank' rel='noopener noreferrer'>información de tránsito</a> para confirmar el horario operativo vigente del Puente Viejo de Euripo."
@@ -590,7 +741,7 @@
         lede:
           "Check the slack-water moment to better plan your passage through the Old Euripus Bridge.",
         languageLabel: "Language",
-        dateLabel: "Enter the date:",
+        dateLabel: "Date",
         calculate: "Calculate",
         note:
           "Note: The calculation determines the moment of no current starting from 21:30. Data is provided by the Port Authority of Chalcis. The calculation is not an exact science and does not guarantee the Old Euripus Bridge will open at the indicated time.",
@@ -624,7 +775,7 @@
         nextFullMoon: "Next Full Moon",
         daysSinceNewMoon: "Days since the last new moon",
         bridgeOpeningTime: "Calculated time",
-        invalidDateFormat: "Invalid date format. Use d/m/yyyy (example: 12/6/2025).",
+        invalidDateFormat: "Choose a date between 13 February 2025 and 9 December 2030.",
         noLunarData: "No lunar phase data available for this date.",
         irregularStream: "Irregular stream or no data for this day in the lunar cycle.",
         refTimeNotFound: "Reference time not found in any interval.",
@@ -634,6 +785,26 @@
           "Note: The Old Euripus Bridge does not open on the selected date.",
         resultTitleSuccess: "Result",
         resultTitleWarning: "Warning",
+        quickToday: "Today",
+        quickTomorrow: "Tomorrow",
+        quickDayAfter: "Day after tomorrow",
+        resultLabel: "Estimated slack-water time",
+        greeceTime: "Greek time",
+        earlyHoursOf: "In the early hours of",
+        opensBadge: "The bridge usually opens on this day",
+        closedBadge: "The bridge does not open on this day",
+        detailsSummary: "Calculation details",
+        irregularTitle: "Irregular current: the table gives no time",
+        irregularExplain: "On these days of the lunar cycle (around the first and last quarter) the Euripus current is irregular and the port authority table gives no slack-water time. The opening is decided on the spot.",
+        confirmNote: "Before passing, confirm the time in the <a href='https://olne.gr/en/evripos-bridge/transit-information' target='_blank' rel='noopener noreferrer'>OLNE transit information</a> and on VHF radio with the bridge.",
+        weekTitle: "Next 7 days",
+        colDay: "Day",
+        colOpens: "Opens?",
+        colTime: "Estimated time",
+        yes: "Opens",
+        no: "Closed",
+        irregularShort: "Irregular",
+        weekFootnote: "Greek time. * Early hours of the following day. Tap a day to see the details.",
         resultTitleError: "Error",
         footerText:
           "Check the <a href='https://olne.gr/en/news' target='_blank' rel='noopener noreferrer'>official OLNE news</a> and the <a href='https://olne.gr/en/evripos-bridge/transit-information' target='_blank' rel='noopener noreferrer'>transit information</a> to confirm the current operating schedule of the Old Euripus Bridge."
@@ -646,7 +817,7 @@
         lede:
           "Δείτε τη στιγμή άπνοιας του ρεύματος για να προγραμματίσετε καλύτερα τη διέλευση από την Παλαιά Γέφυρα του Ευρίπου.",
         languageLabel: "Γλώσσα",
-        dateLabel: "Εισαγάγετε την ημερομηνία:",
+        dateLabel: "Ημερομηνία",
         calculate: "Υπολογισμός",
         note:
           "Σημείωση: Ο υπολογισμός καθορίζει τη στιγμή που δεν υπάρχει ρεύμα από τις 21:30. Τα δεδομένα προέρχονται από την Λιμενική Αρχή Χαλκίδας. Ο υπολογισμός δεν είναι ακριβής επιστήμη και δεν εγγυάται ότι η Παλαιά Γέφυρα του Ευρίπου θα ανοίξει στην υποδεικνυόμενη ώρα.",
@@ -680,7 +851,7 @@
         nextFullMoon: "Επόμενη Πανσέληνος",
         daysSinceNewMoon: "Ημέρες από την τελευταία νέα σελήνη",
         bridgeOpeningTime: "Υπολογισμένη ώρα",
-        invalidDateFormat: "Μη έγκυρη μορφή ημερομηνίας. Χρησιμοποιήστε η/μ/χχχχ (παράδειγμα: 12/6/2025).",
+        invalidDateFormat: "Επιλέξτε ημερομηνία από 13 Φεβρουαρίου 2025 έως 9 Δεκεμβρίου 2030.",
         noLunarData: "Δεν υπάρχουν διαθέσιμα δεδομένα φάσεων σελήνης για αυτήν την ημερομηνία.",
         irregularStream: "Ακανόνιστο ρεύμα ή έλλειψη δεδομένων για αυτήν την ημέρα στον σεληνιακό κύκλο.",
         refTimeNotFound: "Η ώρα αναφοράς δεν βρέθηκε σε κανένα διάστημα.",
@@ -690,6 +861,26 @@
           "Σημείωση: Η Παλαιά Γέφυρα του Ευρίπου δεν ανοίγει την επιλεγμένη ημερομηνία.",
         resultTitleSuccess: "Αποτέλεσμα",
         resultTitleWarning: "Προειδοποίηση",
+        quickToday: "Σήμερα",
+        quickTomorrow: "Αύριο",
+        quickDayAfter: "Μεθαύριο",
+        resultLabel: "Εκτιμώμενη ώρα χωρίς ρεύμα",
+        greeceTime: "ώρα Ελλάδας",
+        earlyHoursOf: "Τα ξημερώματα της",
+        opensBadge: "Η γέφυρα συνήθως ανοίγει αυτή την ημέρα",
+        closedBadge: "Η γέφυρα δεν ανοίγει αυτή την ημέρα",
+        detailsSummary: "Λεπτομέρειες υπολογισμού",
+        irregularTitle: "Ακανόνιστο ρεύμα: ο πίνακας δεν δίνει ώρα",
+        irregularExplain: "Αυτές τις ημέρες του σεληνιακού κύκλου (κοντά στο πρώτο και στο τελευταίο τέταρτο) το ρεύμα του Ευρίπου είναι ακανόνιστο και ο πίνακας της Λιμενικής Αρχής δεν δίνει ώρα άπνοιας. Το άνοιγμα αποφασίζεται επί τόπου.",
+        confirmNote: "Πριν από τη διέλευση, επιβεβαιώστε την ώρα στις <a href='https://olne.gr/en/evripos-bridge/transit-information' target='_blank' rel='noopener noreferrer'>πληροφορίες διέλευσης της OLNE</a> και μέσω VHF με τη γέφυρα.",
+        weekTitle: "Επόμενες 7 ημέρες",
+        colDay: "Ημέρα",
+        colOpens: "Ανοίγει;",
+        colTime: "Εκτιμώμενη ώρα",
+        yes: "Ανοίγει",
+        no: "Κλειστή",
+        irregularShort: "Ακανόνιστο",
+        weekFootnote: "Ώρα Ελλάδας. * Ξημερώματα της επόμενης ημέρας. Πατήστε μια ημέρα για λεπτομέρειες.",
         resultTitleError: "Σφάλμα",
         footerText:
           "Ελέγξτε τις <a href='https://olne.gr/en/news' target='_blank' rel='noopener noreferrer'>επίσημες ειδήσεις της OLNE</a> και τις <a href='https://olne.gr/en/evripos-bridge/transit-information' target='_blank' rel='noopener noreferrer'>πληροφορίες διέλευσης</a> για να επιβεβαιώσετε το ισχύον πρόγραμμα λειτουργίας της Παλαιάς Γέφυρας του Ευρίπου."
@@ -713,32 +904,6 @@
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const day = String(date.getDate()).padStart(2, "0");
       return `${year}-${month}-${day}`;
-    }
-
-    function parseDate(input) {
-      if (typeof input !== "string") return null;
-
-      const trimmed = input.replace(/_/g, "").trim();
-      const regex = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
-      const match = trimmed.match(regex);
-
-      if (!match) return null;
-
-      const day = Number(match[1]);
-      const month = Number(match[2]) - 1;
-      const year = Number(match[3]);
-
-      const date = new Date(year, month, day);
-      const isValid =
-        !Number.isNaN(date.getTime()) &&
-        date.getDate() === day &&
-        date.getMonth() === month &&
-        date.getFullYear() === year;
-
-      if (!isValid) return null;
-
-      date.setHours(0, 0, 0, 0);
-      return date;
     }
 
     function isDST(date) {
@@ -975,7 +1140,10 @@
 
           return {
             ok: true,
-            value: `${hours}:${minutes}${dstActive ? " (EEST)" : " (EET)"}`
+            value: `${hours}:${minutes}${dstActive ? " (EEST)" : " (EET)"}`,
+            time: `${hours}:${minutes}`,
+            tz: dstActive ? "EEST" : "EET",
+            hour: Number(hours)
           };
         }
       }
@@ -986,121 +1154,192 @@
       };
     }
 
-    function calculateBridgeOpening(inputValue) {
-      const parsedDate = parseDate(inputValue);
+    const DATE_MIN = "2025-02-13";
+    const DATE_MAX = "2030-12-09";
 
-      if (!parsedDate) {
-        return {
-          status: "error",
-          title: langData[currentLang].resultTitleError,
-          message: langData[currentLang].invalidDateFormat
-        };
-      }
+    function isoToDate(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+      if (!m) return null;
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      d.setHours(0, 0, 0, 0);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
 
-      const referenceTime = "21:30";
-      const lunarInfoResult = getLunarPhaseInfo(parsedDate, referenceTime);
+    function todayInGreeceIso() {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Europe/Athens",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+    }
 
-      if (!lunarInfoResult.ok) {
-        return {
-          status: "error",
-          title: langData[currentLang].resultTitleError,
-          message: lunarInfoResult.message
-        };
-      }
+    function clampIso(iso) {
+      return iso < DATE_MIN ? DATE_MIN : iso > DATE_MAX ? DATE_MAX : iso;
+    }
 
-      const { inputDate, lastNewMoon, lastFullMoon, nextFullMoon, daysSinceNewMoon, isDST: dstActive } =
-        lunarInfoResult.data;
+    function addDays(date, n) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + n);
+      return d;
+    }
 
-      const timeResult = getBridgeOpeningTime(daysSinceNewMoon, referenceTime, dstActive);
+    function localeTag() {
+      return currentLang === "el" ? "el-GR" : currentLang === "es" ? "es-ES" : "en-GB";
+    }
 
-      if (!timeResult.ok) {
-        return {
-          status: "error",
-          title: langData[currentLang].resultTitleError,
-          message: timeResult.message
-        };
-      }
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
 
-      const weekday = inputDate.getDay();
-      const closed = isNonOperatingDay(inputDate);
-      const saturday = weekday === 6;
+    function formatLongDay(date) {
+      return capitalize(
+        date.toLocaleDateString(localeTag(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      );
+    }
 
-      const notes = [];
+    function formatShortDay(date) {
+      return capitalize(date.toLocaleDateString(localeTag(), { weekday: "short", day: "numeric", month: "short" }));
+    }
 
-      if (saturday) {
-        notes.push(langData[currentLang].saturdayWarning);
-      } else if (closed) {
-        notes.push(langData[currentLang].nonOperatingDay);
-      }
+    // Día siguiente dentro de una frase («En la madrugada del martes, 15 de diciembre»).
+    function formatDayInSentence(date) {
+      const s = date.toLocaleDateString(localeTag(), { weekday: "long", day: "numeric", month: "long" });
+      return currentLang === "es" ? s : capitalize(s);
+    }
 
-      if (closed) {
-        notes.push(langData[currentLang].olneCalendarNote);
-      }
+    function calculateForDate(date) {
+      const lunar = getLunarPhaseInfo(date, "21:30");
+      if (!lunar.ok) return { ok: false, message: langData[currentLang].invalidDateFormat };
 
-      const timeMatch = timeResult.value.match(/^(\d{2}):(\d{2})/);
-      if (timeMatch) {
-        const hour = Number(timeMatch[1]);
-        if (!closed && hour >= 3 && hour < 6) {
-          notes.push(langData[currentLang].earlyMorningNote);
-        }
-      }
+      const { daysSinceNewMoon, isDST: dstActive } = lunar.data;
+      const time = getBridgeOpeningTime(daysSinceNewMoon, "21:30", dstActive);
 
       return {
-        status: closed ? "warning" : "success",
-        title: closed
-          ? langData[currentLang].resultTitleWarning
-          : langData[currentLang].resultTitleSuccess,
-        data: {
-          lastNewMoon: formatDateTime(lastNewMoon),
-          lastFullMoon: formatDateTime(lastFullMoon),
-          nextFullMoon: formatDateTime(nextFullMoon),
-          daysSinceNewMoon,
-          bridgeOpeningTime: timeResult.value
-        },
-        notes
+        ok: true,
+        date,
+        closed: isNonOperatingDay(date),
+        irregular: !time.ok,
+        time: time.ok ? time.time : null,
+        tz: time.ok ? time.tz : null,
+        hour: time.ok ? time.hour : null,
+        lunar: lunar.data
       };
     }
 
     const STATUS_ICONS = { success: "✓", warning: "⚠", error: "✕" };
 
-    function renderResult(result) {
+    function renderResult(r) {
+      const t = langData[currentLang];
       const resultDiv = document.getElementById("result");
 
-      if (!result || result.status === "error") {
+      if (!r.ok) {
         resultDiv.innerHTML = `
           <div class="result-box error">
-            <p class="result-title">${STATUS_ICONS.error} ${langData[currentLang].resultTitleError}</p>
-            <p>${result?.message || langData[currentLang].invalidDateFormat}</p>
+            <p class="result-title">${STATUS_ICONS.error} ${t.resultTitleError}</p>
+            <p>${r.message}</p>
           </div>
         `;
         return;
       }
 
-      const notesHtml =
-        Array.isArray(result.notes) && result.notes.length
-          ? result.notes.map((note) => `<p class="small">${note}</p>`).join("")
-          : "";
+      const badge = r.closed
+        ? `<p class="badge closed">${STATUS_ICONS.warning} ${t.closedBadge}</p>`
+        : `<p class="badge open">${STATUS_ICONS.success} ${t.opensBadge}</p>`;
 
-      const icon = STATUS_ICONS[result.status] ?? "";
+      const notes = [];
+      let main;
+
+      if (r.irregular) {
+        main = `<p class="result-label">${t.irregularTitle}</p><p>${t.irregularExplain}</p>`;
+      } else {
+        const nextDay =
+          r.hour < 12
+            ? `<p class="small muted">${t.earlyHoursOf} ${formatDayInSentence(addDays(r.date, 1))}</p>`
+            : "";
+        main = `
+          <p class="result-label">${t.resultLabel}</p>
+          <p class="result-main-time">${r.time} <span class="tz">${t.greeceTime} (${r.tz})</span></p>
+          ${nextDay}
+        `;
+        if (!r.closed && r.hour >= 3 && r.hour < 6) notes.push(t.earlyMorningNote);
+      }
+
+      if (r.closed) notes.push(t.olneCalendarNote);
+      notes.push(t.confirmNote);
+
+      const status = r.irregular || r.closed ? "warning" : "success";
+      const d = r.lunar;
 
       resultDiv.innerHTML = `
-        <div class="result-box ${result.status}">
-          <p class="result-title">${icon} ${result.title}</p>
-          <p><strong>${langData[currentLang].lastNewMoon}:</strong> ${result.data.lastNewMoon}</p>
-          <p><strong>${langData[currentLang].lastFullMoon}:</strong> ${result.data.lastFullMoon}</p>
-          <p><strong>${langData[currentLang].nextFullMoon}:</strong> ${result.data.nextFullMoon}</p>
-          <p><strong>${langData[currentLang].daysSinceNewMoon}:</strong> ${result.data.daysSinceNewMoon}</p>
-          <p><strong class="highlight">${langData[currentLang].bridgeOpeningTime}:</strong></p>
-          <p class="result-main-time">${result.data.bridgeOpeningTime}</p>
-          ${notesHtml}
+        <div class="result-box ${status}">
+          <p class="result-day">${formatLongDay(r.date)}</p>
+          ${badge}
+          ${main}
+          ${notes.map((note) => `<p class="small">${note}</p>`).join("")}
+          <details class="calc-details">
+            <summary>${t.detailsSummary}</summary>
+            <p><strong>${t.lastNewMoon}:</strong> ${formatDateTime(d.lastNewMoon)}</p>
+            <p><strong>${t.lastFullMoon}:</strong> ${formatDateTime(d.lastFullMoon)}</p>
+            <p><strong>${t.nextFullMoon}:</strong> ${formatDateTime(d.nextFullMoon)}</p>
+            <p><strong>${t.daysSinceNewMoon}:</strong> ${d.daysSinceNewMoon}</p>
+          </details>
         </div>
       `;
     }
 
+    function renderWeek(start) {
+      const t = langData[currentLang];
+      const rows = [];
+
+      for (let i = 0; i < 7; i++) {
+        const r = calculateForDate(addDays(start, i));
+        if (!r.ok) break;
+        const opens = r.closed ? t.no : `<span class="yes">${t.yes}</span>`;
+        const time = r.irregular ? t.irregularShort : `${r.time}${r.hour < 12 ? " *" : ""}`;
+        const classes = [r.closed ? "is-closed" : "", i === 0 ? "is-selected" : ""].join(" ").trim();
+        rows.push(`
+          <tr class="${classes}">
+            <th scope="row"><button type="button" class="day-link" data-iso="${toISODate(r.date)}">${formatShortDay(r.date)}</button></th>
+            <td>${opens}</td>
+            <td>${time}</td>
+          </tr>
+        `);
+      }
+
+      document.getElementById("week").innerHTML = rows.length
+        ? `
+          <h2 class="week-title">${t.weekTitle}</h2>
+          <table class="week-table">
+            <thead><tr><th scope="col">${t.colDay}</th><th scope="col">${t.colOpens}</th><th scope="col">${t.colTime}</th></tr></thead>
+            <tbody>${rows.join("")}</tbody>
+          </table>
+          <p class="small muted">${t.weekFootnote}</p>
+        `
+        : "";
+    }
+
+    function updateQuickButtons() {
+      const today = isoToDate(todayInGreeceIso());
+      const value = document.getElementById("dateInput").value;
+      document.querySelectorAll(".chip").forEach((chip) => {
+        const iso = toISODate(addDays(today, Number(chip.dataset.offset)));
+        chip.setAttribute("aria-pressed", String(iso === value));
+      });
+    }
+
     function calculate() {
-      const inputValue = document.getElementById("dateInput").value;
-      const result = calculateBridgeOpening(inputValue);
-      renderResult(result);
+      const date = isoToDate(document.getElementById("dateInput").value);
+      const iso = date ? toISODate(date) : "";
+
+      if (!date || iso < DATE_MIN || iso > DATE_MAX) {
+        renderResult({ ok: false, message: langData[currentLang].invalidDateFormat });
+        document.getElementById("week").innerHTML = "";
+      } else {
+        renderResult(calculateForDate(date));
+        renderWeek(date);
+      }
+      updateQuickButtons();
     }
 
     function applyLanguage() {
@@ -1111,7 +1350,9 @@
       document.getElementById("lede").textContent = t.lede;
       document.getElementById("languageLabel").textContent = t.languageLabel;
       document.getElementById("dateLabel").textContent = t.dateLabel;
-      document.getElementById("calculateBtn").textContent = t.calculate;
+      document.getElementById("quickToday").textContent = t.quickToday;
+      document.getElementById("quickTomorrow").textContent = t.quickTomorrow;
+      document.getElementById("quickDayAfter").textContent = t.quickDayAfter;
       document.getElementById("note").textContent = t.note;
       document.getElementById("infoTitle").textContent = t.infoTitle;
       document.getElementById("infoContent").innerHTML = t.infoContent;
@@ -1149,95 +1390,43 @@
       currentLang = nextLang;
       updateLanguageUrl();
       applyLanguage();
-
-      if (document.getElementById("result").innerHTML.trim()) {
-        calculate();
-      }
+      calculate();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      const form = document.getElementById("bridgeForm");
       const urlLang = new URLSearchParams(window.location.search).get("lang");
-      const languageLinks = document.querySelectorAll(".language-link");
-
       if (urlLang && langData[urlLang]) {
         currentLang = urlLang;
       }
 
       const dateInput = document.getElementById("dateInput");
+      dateInput.min = DATE_MIN;
+      dateInput.max = DATE_MAX;
+      dateInput.value = clampIso(todayInGreeceIso());
+      dateInput.addEventListener("change", calculate);
 
-      function maskFromDigits(digits) {
-        const d = (digits + "________").slice(0, 8);
-        return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4, 8)}`;
-      }
-
-      function digitsOnly(val) {
-        return val.replace(/\D/g, "");
-      }
-
-      function placeCursor(input) {
-        const pos = input.value.indexOf("_");
-        input.setSelectionRange(pos !== -1 ? pos : 10, pos !== -1 ? pos : 10);
-      }
-
-      dateInput.addEventListener("focus", () => {
-        if (dateInput.value === "") dateInput.value = maskFromDigits("");
-        setTimeout(() => placeCursor(dateInput), 0);
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const today = isoToDate(todayInGreeceIso());
+          dateInput.value = clampIso(toISODate(addDays(today, Number(chip.dataset.offset))));
+          calculate();
+        });
       });
 
-      dateInput.addEventListener("blur", () => {
-        if (digitsOnly(dateInput.value) === "") dateInput.value = "";
+      document.getElementById("week").addEventListener("click", (event) => {
+        const button = event.target.closest(".day-link");
+        if (!button) return;
+        dateInput.value = button.dataset.iso;
+        calculate();
+        document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
 
-      function updateDateFeedback() {
-        const val = dateInput.value;
-        const digits = digitsOnly(val);
-        dateInput.classList.remove("valid", "invalid");
-        const btn = document.getElementById("calculateBtn");
-        if (digits.length === 0) {
-          btn.disabled = true;
-          return;
-        }
-        if (digits.length === 8) {
-          const parsed = parseDate(val);
-          if (parsed) {
-            dateInput.classList.add("valid");
-            btn.disabled = false;
-          } else {
-            dateInput.classList.add("invalid");
-            btn.disabled = true;
-          }
-        } else {
-          btn.disabled = true;
-        }
-      }
-
-      dateInput.addEventListener("input", updateDateFeedback);
-      dateInput.addEventListener("keydown", () => setTimeout(updateDateFeedback, 0));
-      document.getElementById("calculateBtn").disabled = true;
-
-      dateInput.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace") {
-          e.preventDefault();
-          const newDigits = digitsOnly(dateInput.value).slice(0, -1);
-          dateInput.value = maskFromDigits(newDigits);
-          placeCursor(dateInput);
-        } else if (/^\d$/.test(e.key)) {
-          e.preventDefault();
-          const digits = digitsOnly(dateInput.value);
-          if (digits.length < 8) {
-            dateInput.value = maskFromDigits(digits + e.key);
-            placeCursor(dateInput);
-          }
-        }
-      });
-
-      form.addEventListener("submit", (event) => {
+      document.getElementById("bridgeForm").addEventListener("submit", (event) => {
         event.preventDefault();
         calculate();
       });
 
-      languageLinks.forEach((link) => {
+      document.querySelectorAll(".language-link").forEach((link) => {
         link.addEventListener("click", (event) => {
           event.preventDefault();
           changeLanguage(link.dataset.lang);
@@ -1245,6 +1434,7 @@
       });
 
       applyLanguage();
+      calculate();
     });
   </script>
   <!-- Cloudflare Web Analytics (sin cookies): visitas para el panel de estadísticas -->
